@@ -1,4 +1,4 @@
 --
 -- This view is a pass-through for all autoload v3 scamper2 data from autonode deployments.
 --
-SELECT * FROM `mlab-autojoin.autoload_v3_ndt.scamper2_joined`
+SELECT * FROM `{{AUTOJOIN_PROJECT}}.autoload_v3_ndt.scamper2_joined`

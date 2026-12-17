@@ -18,6 +18,18 @@ steps:
   - go install -v ./cmd/bq_create_view
   - cp /go/bin/bq_create_view ./views
 
+# Deployments for the autoloader pipeline. These run first because, in sandbox
+# and staging, the views created below read the autojoin views in the same
+# project.
+# TODO(soltesz): this remains manual and should be automatic. Remove this
+# deployment once the autoloader supports automated creation of configured
+# joins and unified views.
+- name: gcr.io/$PROJECT_ID/gcloud-jsonnet-cbif:1.1
+  env:
+    - PROJECT_IN=mlab-sandbox,mlab-staging,mlab-autojoin
+  args:
+    - /workspace/views/create_autojoin_dataset_views.sh self $PROJECT_ID
+
 # Deployments to sandbox, staging, and oti.
 - name: gcr.io/$PROJECT_ID/gcloud-jsonnet-cbif:1.1
   env:
@@ -35,13 +47,3 @@ steps:
     - PROJECT_IN=mlab-oti
   args:
     - /workspace/views/create_dataset_views.sh self $PROJECT_ID measurement-lab
-
-# Deployments for v2 autoloader pipeline.
-# TODO(soltesz): this remains manual and should be automatic. Remove this
-# deployment once the autoloader supports automated creation of configured
-# joins and unified views.
-- name: gcr.io/$PROJECT_ID/gcloud-jsonnet-cbif:1.1
-  env:
-    - PROJECT_IN=mlab-sandbox,mlab-staging,mlab-autojoin
-  args:
-    - /workspace/views/create_autojoin_dataset_views.sh self $PROJECT_ID

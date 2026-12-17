@@ -111,16 +111,17 @@ create_view ${DST_PROJECT} ${DST_PROJECT} ndt ./ndt/unified_uploads.sql
 sed -e 's/EXCEPT.*//' -e 's/WHERE IsValidBest//' ./ndt/unified_uploads.sql > ./ndt/unified_uploads_nofilter.SQL~
 create_view ${DST_PROJECT} ${DST_PROJECT} ndt ./ndt/unified_uploads_nofilter.SQL~
 
-# Autojoin passthrough views. These reference views in mlab-autojoin which may
-# not exist yet (e.g. during initial bootstrapping), so allow failures.
-create_view ${SRC_PROJECT} ${DST_PROJECT} autojoin_autoload_v2_ndt ./autojoin_autoload_v2_ndt/ndt7_union.sql || echo "WARNING: failed to create autojoin_autoload_v2_ndt.ndt7_union (target may not exist yet)"
-create_view ${SRC_PROJECT} ${DST_PROJECT} autojoin_autoload_v2_ndt ./autojoin_autoload_v2_ndt/scamper2_union.sql || echo "WARNING: failed to create autojoin_autoload_v2_ndt.scamper2_union (target may not exist yet)"
-create_view ${SRC_PROJECT} ${DST_PROJECT} autojoin_autoload_v2_ndt ./autojoin_autoload_v2_ndt/hopannotation2_union.sql || echo "WARNING: failed to create autojoin_autoload_v2_ndt.hopannotation2_union (target may not exist yet)"
+# Autojoin passthrough views. These reference views in mlab-autojoin (or in the
+# local project outside of production) which may not exist yet (e.g. during
+# initial bootstrapping), so allow failures.
+create_autojoin_passthrough_view ${SRC_PROJECT} ${DST_PROJECT} autojoin_autoload_v2_ndt ndt7_union || echo "WARNING: failed to create autojoin_autoload_v2_ndt.ndt7_union (target may not exist yet)"
+create_autojoin_passthrough_view ${SRC_PROJECT} ${DST_PROJECT} autojoin_autoload_v2_ndt scamper2_union || echo "WARNING: failed to create autojoin_autoload_v2_ndt.scamper2_union (target may not exist yet)"
+create_autojoin_passthrough_view ${SRC_PROJECT} ${DST_PROJECT} autojoin_autoload_v2_ndt hopannotation2_union || echo "WARNING: failed to create autojoin_autoload_v2_ndt.hopannotation2_union (target may not exist yet)"
 # Autoload v3 passthrough views. v2 and v3 data stay in separate datasets and
 # are only merged in the ndt views below.
-create_view ${SRC_PROJECT} ${DST_PROJECT} autojoin_autoload_v3_ndt ./autojoin_autoload_v3_ndt/ndt7_joined.sql || echo "WARNING: failed to create autojoin_autoload_v3_ndt.ndt7_joined (target may not exist yet)"
-create_view ${SRC_PROJECT} ${DST_PROJECT} autojoin_autoload_v3_ndt ./autojoin_autoload_v3_ndt/scamper2_joined.sql || echo "WARNING: failed to create autojoin_autoload_v3_ndt.scamper2_joined (target may not exist yet)"
-create_view ${SRC_PROJECT} ${DST_PROJECT} autojoin_autoload_v3_ndt ./autojoin_autoload_v3_ndt/hopannotation2.sql || echo "WARNING: failed to create autojoin_autoload_v3_ndt.hopannotation2 (target may not exist yet)"
+create_autojoin_passthrough_view ${SRC_PROJECT} ${DST_PROJECT} autojoin_autoload_v3_ndt ndt7_joined || echo "WARNING: failed to create autojoin_autoload_v3_ndt.ndt7_joined (target may not exist yet)"
+create_autojoin_passthrough_view ${SRC_PROJECT} ${DST_PROJECT} autojoin_autoload_v3_ndt scamper2_joined || echo "WARNING: failed to create autojoin_autoload_v3_ndt.scamper2_joined (target may not exist yet)"
+create_autojoin_passthrough_view ${SRC_PROJECT} ${DST_PROJECT} autojoin_autoload_v3_ndt hopannotation2 || echo "WARNING: failed to create autojoin_autoload_v3_ndt.hopannotation2 (target may not exist yet)"
 # union between legacy and autojoin.  These create new names
 create_view ${SRC_PROJECT} ${DST_PROJECT} ndt ./ndt/ndt7_legacy.sql
 create_view ${SRC_PROJECT} ${DST_PROJECT} ndt ./ndt/ndt7_dynamic.sql
