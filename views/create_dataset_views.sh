@@ -77,7 +77,6 @@ if [[ ${DST_PROJECT} = "measurement-lab" ]] ; then
     create_view ${SRC_PROJECT} ${DST_PROJECT} ndt ./ndt/ndt7.sql
     create_view ${SRC_PROJECT} ${DST_PROJECT} ndt ./ndt/tcpinfo.sql
     create_view ${SRC_PROJECT} ${DST_PROJECT} ndt ./ndt/scamper1.sql
-    create_view ${SRC_PROJECT} ${DST_PROJECT} ndt ./ndt/scamper2.sql
     create_view ${SRC_PROJECT} ${DST_PROJECT} ndt ./ndt/web100.sql
 
     # WEHE
@@ -117,10 +116,20 @@ create_view ${DST_PROJECT} ${DST_PROJECT} ndt ./ndt/unified_uploads_nofilter.SQL
 create_view ${SRC_PROJECT} ${DST_PROJECT} autojoin_autoload_v2_ndt ./autojoin_autoload_v2_ndt/ndt7_union.sql || echo "WARNING: failed to create autojoin_autoload_v2_ndt.ndt7_union (target may not exist yet)"
 create_view ${SRC_PROJECT} ${DST_PROJECT} autojoin_autoload_v2_ndt ./autojoin_autoload_v2_ndt/scamper2_union.sql || echo "WARNING: failed to create autojoin_autoload_v2_ndt.scamper2_union (target may not exist yet)"
 create_view ${SRC_PROJECT} ${DST_PROJECT} autojoin_autoload_v2_ndt ./autojoin_autoload_v2_ndt/hopannotation2_union.sql || echo "WARNING: failed to create autojoin_autoload_v2_ndt.hopannotation2_union (target may not exist yet)"
+# Autoload v3 passthrough views. v2 and v3 data stay in separate datasets and
+# are only merged in the ndt views below.
+create_view ${SRC_PROJECT} ${DST_PROJECT} autojoin_autoload_v3_ndt ./autojoin_autoload_v3_ndt/ndt7_joined.sql || echo "WARNING: failed to create autojoin_autoload_v3_ndt.ndt7_joined (target may not exist yet)"
+create_view ${SRC_PROJECT} ${DST_PROJECT} autojoin_autoload_v3_ndt ./autojoin_autoload_v3_ndt/scamper2_joined.sql || echo "WARNING: failed to create autojoin_autoload_v3_ndt.scamper2_joined (target may not exist yet)"
+create_view ${SRC_PROJECT} ${DST_PROJECT} autojoin_autoload_v3_ndt ./autojoin_autoload_v3_ndt/hopannotation2.sql || echo "WARNING: failed to create autojoin_autoload_v3_ndt.hopannotation2 (target may not exist yet)"
 # union between legacy and autojoin.  These create new names
 create_view ${SRC_PROJECT} ${DST_PROJECT} ndt ./ndt/ndt7_legacy.sql
 create_view ${SRC_PROJECT} ${DST_PROJECT} ndt ./ndt/ndt7_dynamic.sql
 create_view ${SRC_PROJECT} ${DST_PROJECT} ndt ./ndt/ndt7_union.sql
+create_view ${SRC_PROJECT} ${DST_PROJECT} ndt ./ndt/hopannotation2.sql
+if [[ ${DST_PROJECT} = "measurement-lab" ]] ; then
+    # Created here, after the autojoin passthrough views that it reads.
+    create_view ${SRC_PROJECT} ${DST_PROJECT} ndt ./ndt/scamper2.sql
+fi
 
 # traceroute.
 create_view ${SRC_PROJECT} ${DST_PROJECT} traceroute ./traceroute/scamper1.sql
