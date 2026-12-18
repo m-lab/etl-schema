@@ -4,4 +4,6 @@
 --
 SELECT * EXCEPT ( archiver ) FROM  `{{.ProjectID}}.autojoin_autoload_v2_ndt.ndt7_union`
   UNION ALL
+SELECT * EXCEPT ( archiver ) FROM  `{{.ProjectID}}.autojoin_autoload_v3_ndt.ndt7_joined`
+  UNION ALL
 SELECT * EXCEPT ( Parser ) FROM `{{.ProjectID}}.ndt.ndt7`

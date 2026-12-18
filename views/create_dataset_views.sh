@@ -77,7 +77,6 @@ if [[ ${DST_PROJECT} = "measurement-lab" ]] ; then
     create_view ${SRC_PROJECT} ${DST_PROJECT} ndt ./ndt/ndt7.sql
     create_view ${SRC_PROJECT} ${DST_PROJECT} ndt ./ndt/tcpinfo.sql
     create_view ${SRC_PROJECT} ${DST_PROJECT} ndt ./ndt/scamper1.sql
-    create_view ${SRC_PROJECT} ${DST_PROJECT} ndt ./ndt/scamper2.sql
     create_view ${SRC_PROJECT} ${DST_PROJECT} ndt ./ndt/web100.sql
 
     # WEHE
@@ -112,15 +111,26 @@ create_view ${DST_PROJECT} ${DST_PROJECT} ndt ./ndt/unified_uploads.sql
 sed -e 's/EXCEPT.*//' -e 's/WHERE IsValidBest//' ./ndt/unified_uploads.sql > ./ndt/unified_uploads_nofilter.SQL~
 create_view ${DST_PROJECT} ${DST_PROJECT} ndt ./ndt/unified_uploads_nofilter.SQL~
 
-# Autojoin passthrough views. These reference views in mlab-autojoin which may
-# not exist yet (e.g. during initial bootstrapping), so allow failures.
-create_view ${SRC_PROJECT} ${DST_PROJECT} autojoin_autoload_v2_ndt ./autojoin_autoload_v2_ndt/ndt7_union.sql || echo "WARNING: failed to create autojoin_autoload_v2_ndt.ndt7_union (target may not exist yet)"
-create_view ${SRC_PROJECT} ${DST_PROJECT} autojoin_autoload_v2_ndt ./autojoin_autoload_v2_ndt/scamper2_union.sql || echo "WARNING: failed to create autojoin_autoload_v2_ndt.scamper2_union (target may not exist yet)"
-create_view ${SRC_PROJECT} ${DST_PROJECT} autojoin_autoload_v2_ndt ./autojoin_autoload_v2_ndt/hopannotation2_union.sql || echo "WARNING: failed to create autojoin_autoload_v2_ndt.hopannotation2_union (target may not exist yet)"
+# Autojoin passthrough views. These reference views in mlab-autojoin (or in the
+# local project outside of production). The ndt views below read them, so a
+# missing target fails the build here.
+create_autojoin_passthrough_view ${SRC_PROJECT} ${DST_PROJECT} autojoin_autoload_v2_ndt ndt7_union
+create_autojoin_passthrough_view ${SRC_PROJECT} ${DST_PROJECT} autojoin_autoload_v2_ndt scamper2_union
+create_autojoin_passthrough_view ${SRC_PROJECT} ${DST_PROJECT} autojoin_autoload_v2_ndt hopannotation2_union
+# Autoload v3 passthrough views. v2 and v3 data stay in separate datasets and
+# are only merged in the ndt views below.
+create_autojoin_passthrough_view ${SRC_PROJECT} ${DST_PROJECT} autojoin_autoload_v3_ndt ndt7_joined
+create_autojoin_passthrough_view ${SRC_PROJECT} ${DST_PROJECT} autojoin_autoload_v3_ndt scamper2_joined
+create_autojoin_passthrough_view ${SRC_PROJECT} ${DST_PROJECT} autojoin_autoload_v3_ndt hopannotation2
 # union between legacy and autojoin.  These create new names
 create_view ${SRC_PROJECT} ${DST_PROJECT} ndt ./ndt/ndt7_legacy.sql
 create_view ${SRC_PROJECT} ${DST_PROJECT} ndt ./ndt/ndt7_dynamic.sql
 create_view ${SRC_PROJECT} ${DST_PROJECT} ndt ./ndt/ndt7_union.sql
+create_view ${SRC_PROJECT} ${DST_PROJECT} ndt ./ndt/hopannotation2.sql
+if [[ ${DST_PROJECT} = "measurement-lab" ]] ; then
+    # Created here, after the autojoin passthrough views that it reads.
+    create_view ${SRC_PROJECT} ${DST_PROJECT} ndt ./ndt/scamper2.sql
+fi
 
 # traceroute.
 create_view ${SRC_PROJECT} ${DST_PROJECT} traceroute ./traceroute/scamper1.sql

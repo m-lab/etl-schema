@@ -119,4 +119,30 @@ if grep -q SELECT ./autoload_v2_ndt/hopannotation2_union.sql ; then
   create_view ${SRC_PROJECT} ${SRC_PROJECT} autoload_v2_ndt ./autoload_v2_ndt/hopannotation2_union.sql
 fi
 
+# Autoload v3 keeps every org in one table per datatype, so the joined views
+# are static and need no per-org discovery. They are kept apart from the v2
+# unions above; v2 and v3 are merged in the public ndt views.
+v3_dataset=$( bq query --project_id ${SRC_PROJECT} --nouse_legacy_sql --format=csv --max_rows=1000000 \
+  "SELECT schema_name FROM \`${SRC_PROJECT}\`.\`region-us\`.INFORMATION_SCHEMA.SCHEMATA
+   WHERE schema_name = 'autoload_v3_ndt'" \
+  | tail -n +2 )
+
+v3_tables=""
+if [[ -n "$v3_dataset" ]]; then
+  v3_tables=$( bq query --project_id ${SRC_PROJECT} --nouse_legacy_sql --format=csv --max_rows=1000000 \
+    "SELECT table_name FROM \`autoload_v3_ndt\`.INFORMATION_SCHEMA.TABLES
+     WHERE table_name IN ('ndt7_raw', 'annotation2_raw', 'scamper2_raw')" \
+    | tail -n +2 )
+fi
+
+# Both joined views need annotation2_raw.
+if echo "$v3_tables" | grep -q annotation2_raw ; then
+  if echo "$v3_tables" | grep -q ndt7_raw ; then
+    create_view ${SRC_PROJECT} ${SRC_PROJECT} autoload_v3_ndt ./autoload_v3_ndt/ndt7_joined.sql
+  fi
+  if echo "$v3_tables" | grep -q scamper2_raw ; then
+    create_view ${SRC_PROJECT} ${SRC_PROJECT} autoload_v3_ndt ./autoload_v3_ndt/scamper2_joined.sql
+  fi
+fi
+
 echo "All views created successfully"
